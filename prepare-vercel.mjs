@@ -35,7 +35,7 @@ const pkg = JSON.parse(readFileSync("package.json", "utf8"));
 pkg.devDependencies ??= {};
 delete pkg.devDependencies["@cloudflare/vite-plugin"];
 delete pkg.devDependencies.wrangler;
-pkg.devDependencies.nitro = "latest";
+pkg.devDependencies.nitro = "npm:nitro-nightly@latest";
 writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 if (existsSync("wrangler.jsonc")) unlinkSync("wrangler.jsonc");
 console.log("Projeto extraído e adaptado para Nitro/Vercel.");

@@ -38,4 +38,22 @@ delete pkg.devDependencies.wrangler;
 pkg.devDependencies.nitro = "npm:nitro-nightly@latest";
 writeFileSync("package.json", JSON.stringify(pkg, null, 2) + "\n");
 if (existsSync("wrangler.jsonc")) unlinkSync("wrangler.jsonc");
-console.log("Projeto extraído e adaptado para Nitro/Vercel.");
+
+const authPath = "src/lib/auth-middleware.js";
+if (existsSync(authPath)) {
+  let auth = readFileSync(authPath, "utf8");
+  auth = auth.replace(
+    'import { createClientFromRequest, getAccessToken } from "@base44/sdk";',
+    'import { createClient, getAccessToken } from "@base44/sdk";',
+  );
+  auth = auth.replace(
+    'const withGetBase44 = (next, request = getRequest()) => {\n  let client;\n  return next({ context: { getBase44: () => (client ??= createClientFromRequest(request)) } });\n};',
+    'const withGetBase44 = (next, request = getRequest()) => {\n  let client;\n  return next({ context: { getBase44: () => (client ??= createClient({\n    appId: import.meta.env.VITE_BASE44_APP_ID || "6b2b582b1f1125be203085c1",\n    token: request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "") || undefined,\n    functionsVersion: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION,\n    appBaseUrl: import.meta.env.VITE_BASE44_APP_BASE_URL,\n    serverUrl: "",\n  })) } });\n};',
+  );
+  if (auth.includes("createClientFromRequest") || !auth.includes('import { createClient, getAccessToken }')) {
+    throw new Error("Não foi possível adaptar auth-middleware.js com segurança.");
+  }
+  writeFileSync(authPath, auth);
+}
+
+console.log("Projeto extraído e adaptado para Nitro/Vercel/Base44 externo.");

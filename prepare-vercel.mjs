@@ -56,4 +56,18 @@ if (existsSync(authPath)) {
   writeFileSync(authPath, auth);
 }
 
+
+const clientPath = "src/api/base44Client.js";
+if (existsSync(clientPath)) {
+  let client = readFileSync(clientPath, "utf8");
+  client = client.replace(
+    'export const base44 = createClient({ appId, token: token ?? undefined, functionsVersion, serverUrl: "", appBaseUrl });',
+    'export const base44 = createClient({ appId: appId || "6b2b582b1f1125be203085c1", token: token ?? undefined, functionsVersion });',
+  );
+  if (client.includes('serverUrl: ""') || client.includes('appBaseUrl')) {
+    throw new Error("Não foi possível remover URLs locais do cliente Base44.");
+  }
+  writeFileSync(clientPath, client);
+}
+
 console.log("Projeto extraído e adaptado para Nitro/Vercel/Base44 externo.");

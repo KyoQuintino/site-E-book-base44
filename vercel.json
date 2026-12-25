@@ -1,5 +1,11 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "installCommand": "node prepare-vercel.mjs && npm install",
-  "buildCommand": "npm run build"
+  "buildCommand": "npm run build",
+  "rewrites": [
+    {
+      "source": "/api/apps/:path*",
+      "destination": "https://app.base44.com/api/apps/:path*"
+    }
+  ]
 }

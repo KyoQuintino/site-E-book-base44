@@ -48,7 +48,7 @@ if (existsSync(authPath)) {
   );
   auth = auth.replace(
     'const withGetBase44 = (next, request = getRequest()) => {\n  let client;\n  return next({ context: { getBase44: () => (client ??= createClientFromRequest(request)) } });\n};',
-    'const withGetBase44 = (next, request = getRequest()) => {\n  let client;\n  return next({ context: { getBase44: () => (client ??= createClient({\n    appId: import.meta.env.VITE_BASE44_APP_ID || "6b2b582b1f1125be203085c1",\n    token: request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "") || undefined,\n    functionsVersion: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION,\n    appBaseUrl: import.meta.env.VITE_BASE44_APP_BASE_URL,\n    serverUrl: "",\n  })) } });\n};',
+    'const withGetBase44 = (next, request = getRequest()) => {\n  let client;\n  return next({ context: { getBase44: () => (client ??= createClient({\n    appId: import.meta.env.VITE_BASE44_APP_ID || "6b2b582b1f1125be203085c1",\n    token: request.headers.get("Authorization")?.replace(/^Bearer\\s+/i, "") || undefined,\n    functionsVersion: import.meta.env.VITE_BASE44_FUNCTIONS_VERSION,\n  })) } });\n};',
   );
   if (auth.includes("createClientFromRequest") || !auth.includes('import { createClient, getAccessToken }')) {
     throw new Error("Não foi possível adaptar auth-middleware.js com segurança.");
@@ -64,7 +64,7 @@ if (existsSync(clientPath)) {
     'export const base44 = createClient({ appId, token: token ?? undefined, functionsVersion, serverUrl: "", appBaseUrl });',
     'export const base44 = createClient({ appId: appId || "6b2b582b1f1125be203085c1", token: token ?? undefined, functionsVersion });',
   );
-  if (client.includes('serverUrl: ""') || client.includes('appBaseUrl')) {
+  if (client.includes('serverUrl: ""') || client.includes('appBaseUrl:')) {
     throw new Error("Não foi possível remover URLs locais do cliente Base44.");
   }
   writeFileSync(clientPath, client);
